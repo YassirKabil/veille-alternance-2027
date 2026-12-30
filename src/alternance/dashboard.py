@@ -92,7 +92,7 @@ def donnees(base: Path | None = None) -> dict:
         comp = ep.get("compteurs") or etat_ancien.get(ci["entreprise"], {}).get("compteurs") or {}
         n_offres = sum(1 for o in ouvertes if cle_offre(o["entreprise"], "").split("|")[0] ==
                        cle_offre(ci["entreprise"], "").split("|")[0])
-        vues_cibles.append({"e": ci["entreprise"], "sec": ci.get("secteur", ""), "cal": ci.get("calendrier", ""),
+        vues_cibles.append({"e": ci["entreprise"], "sec": ci.get("secteur", ""), "cal": ci.get("calendrier", "").strip().rstrip("."),
                             "u": ci.get("page_alternance", ""), "st": ep.get("statut", "pas encore lue cette fois"),
                             "man": bool(ep.get("manuel")), "alt": comp.get("alternance", 0), "a27": comp.get("2027", 0),
                             "s27": ep.get("sept27", []), "off": n_offres})

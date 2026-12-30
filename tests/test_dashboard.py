@@ -80,6 +80,15 @@ def test_statuts_offres_par_identifiant(base_remplie):
     assert st[noms["Suivi SAS"]] == "Écartée" and st[noms["Autre SA"]] == "Repérée (hors suivi)"
 
 
+def test_le_calendrier_d_une_cible_ne_finit_pas_par_un_point(base, monkeypatch, tmp_path):
+    # la page ajoute elle-même « . Page : … » : sinon « juin 2027.. Page »
+    cibles = tmp_path / "cibles.json"
+    cibles.write_text(json.dumps([{"entreprise": "Cible SA", "page_alternance": "https://exemple.invalid/c",
+                                   "calendrier": "À surveiller en juin 2027. "}]), encoding="utf-8")
+    monkeypatch.setattr(dashboard.config, "CIBLES_JSON", cibles)
+    assert [c["cal"] for c in dashboard.donnees(base)["cibles"]] == ["À surveiller en juin 2027"]
+
+
 def test_la_page_est_autonome_et_echappe_les_donnees(base, tmp_path):
     piege = "Alternance </script><script>alert(1)</script> data"
     fiches, _ = preparer([brute(titre=piege)])
