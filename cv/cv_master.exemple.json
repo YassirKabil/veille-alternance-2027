@@ -1,0 +1,168 @@
+{
+  "_note": "EXEMPLE FICTIF. Copier ce fichier sous le nom cv_master.json et y mettre ses vraies informations : cv_master.json n'est jamais versionné. Interdit par le générateur : « Java », « React », « Diplôme d'Ingénieur ».",
+  "identite": {
+    "nom": "Camille Exemple",
+    "email": "camille@exemple.invalid",
+    "telephone": "Téléphone à renseigner",
+    "github_url": "",
+    "lieu": "Île-de-France",
+    "recherche": "Alternance 24 mois dès septembre 2027"
+  },
+  "accroches": {
+    "data_ia": "En formation informatique, je cherche une alternance de 24 mois en data ou IA.",
+    "dev_python": "En formation informatique, je cherche une alternance de 24 mois en développement Python.",
+    "cloud_devops": "En formation informatique, je cherche une alternance de 24 mois en cloud et automatisation.",
+    "cyber_it": "En formation informatique, je cherche une alternance de 24 mois en systèmes, réseaux ou sécurité."
+  },
+  "accroche_suffixe": "Texte fictif à remplacer.",
+  "experiences": [
+    {
+      "poste": "Technicien informatique",
+      "structure": "Entreprise Exemple",
+      "lieu": "Paris",
+      "dates": "2025",
+      "max_puces": 2,
+      "puces": [
+        {
+          "titre": "Support",
+          "texte": "assistance aux utilisateurs et suivi des incidents.",
+          "score": {
+            "data_ia": 1,
+            "dev_python": 1,
+            "cloud_devops": 2,
+            "cyber_it": 3
+          }
+        },
+        {
+          "titre": "Scripts",
+          "texte": "automatisation de tâches simples en Python.",
+          "score": {
+            "data_ia": 3,
+            "dev_python": 3,
+            "cloud_devops": 2,
+            "cyber_it": 1
+          }
+        }
+      ]
+    }
+  ],
+  "projets": [
+    {
+      "titre": "Projet exemple (Python, API REST)",
+      "texte": "Script qui lit une API publique et enregistre les résultats."
+    }
+  ],
+  "formations": [
+    {
+      "diplome": "Bac+5 en informatique",
+      "ecole": "École exemple",
+      "dates": "Rentrée visée : sept. 2027"
+    },
+    {
+      "diplome": "BTS SIO",
+      "ecole": "Lycée exemple",
+      "dates": "2023 – 2025"
+    }
+  ],
+  "competences": {
+    "socle_valide": [
+      "Python",
+      "SQL",
+      "API REST",
+      "Git/GitHub",
+      "Bash",
+      "Linux",
+      "Windows",
+      "HTML/CSS",
+      "bases de JavaScript",
+      "tests logiciels",
+      "installation & paramétrage",
+      "diagnostic matériel/logiciel",
+      "maintenance corrective",
+      "support utilisateurs",
+      "ServiceNow",
+      "documentation technique"
+    ],
+    "ordre": {
+      "data_ia": [
+        "Python",
+        "SQL",
+        "API REST",
+        "Git/GitHub",
+        "tests logiciels",
+        "documentation technique",
+        "Bash",
+        "Linux",
+        "Windows",
+        "HTML/CSS",
+        "bases de JavaScript",
+        "installation & paramétrage",
+        "diagnostic matériel/logiciel",
+        "maintenance corrective",
+        "support utilisateurs",
+        "ServiceNow"
+      ],
+      "dev_python": [
+        "Python",
+        "API REST",
+        "Git/GitHub",
+        "SQL",
+        "tests logiciels",
+        "HTML/CSS",
+        "bases de JavaScript",
+        "Bash",
+        "Linux",
+        "documentation technique",
+        "Windows",
+        "maintenance corrective",
+        "installation & paramétrage",
+        "diagnostic matériel/logiciel",
+        "support utilisateurs",
+        "ServiceNow"
+      ],
+      "cloud_devops": [
+        "Linux",
+        "Bash",
+        "Python",
+        "Git/GitHub",
+        "installation & paramétrage",
+        "API REST",
+        "tests logiciels",
+        "diagnostic matériel/logiciel",
+        "maintenance corrective",
+        "SQL",
+        "Windows",
+        "documentation technique",
+        "HTML/CSS",
+        "bases de JavaScript",
+        "support utilisateurs",
+        "ServiceNow"
+      ],
+      "cyber_it": [
+        "Linux",
+        "Windows",
+        "diagnostic matériel/logiciel",
+        "installation & paramétrage",
+        "maintenance corrective",
+        "support utilisateurs",
+        "ServiceNow",
+        "Bash",
+        "Python",
+        "documentation technique",
+        "tests logiciels",
+        "SQL",
+        "API REST",
+        "Git/GitHub",
+        "HTML/CSS",
+        "bases de JavaScript"
+      ]
+    },
+    "nb_principales": 8,
+    "qualites": [
+      "Rigueur",
+      "Autonomie"
+    ]
+  },
+  "langues": "Anglais : à renseigner",
+  "interets": "À renseigner"
+}

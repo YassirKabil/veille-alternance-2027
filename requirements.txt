@@ -1,0 +1,8 @@
+# Versions installées et testées le 30/12/2026 (respecter le délai de 7 jours avant toute mise à jour).
+python-jobspy==1.5.0
+pandas==3.1.2
+openpyxl==3.1.5
+requests==2.34.2
+urllib3==2.8.0
+pypdf==7.4.2
+pytest==9.2.0

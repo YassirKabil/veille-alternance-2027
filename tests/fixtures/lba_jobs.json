@@ -1,0 +1,36 @@
+{
+  "jobs": [
+    {
+      "identifier": {"id": "fixture-1", "partner_label": "France Travail", "partner_job_id": "X1"},
+      "workplace": {"name": "EXEMPLE DATA SAS", "brand": "Exemple Data", "legal_name": "EXEMPLE DATA SAS",
+                    "website": "https://exemple-data.invalid", "location": {"address": "12 rue de Paris 78000 Versailles"}},
+      "apply": {"url": "https://labonnealternance.apprentissage.beta.gouv.fr/emploi/fixture-1", "phone": null},
+      "contract": {"start": "2027-09-01T00:00:00.000Z", "duration": 24, "type": ["Apprentissage"],
+                   "remote": null, "start_is_flexible": false},
+      "offer": {"title": "Apprenti(e) Data Engineer", "rome_codes": ["M1405"],
+                "description": "Au sein de l'équipe data, vous construirez des pipelines Python et SQL.",
+                "target_diploma": {"european": "7", "label": "Master, diplôme d'ingénieur..."},
+                "publication": {"creation": "2026-12-28T09:00:00.000Z", "expiration": "2027-02-28T00:00:00.000Z"}},
+      "is_delegated": false
+    },
+    {
+      "identifier": {"id": "fixture-2", "partner_label": "Offres LBA"},
+      "workplace": {"name": "CFA EXEMPLE", "location": {"address": "75011 Paris"}},
+      "apply": {"url": "https://labonnealternance.apprentissage.beta.gouv.fr/emploi/fixture-2"},
+      "contract": {"start": null, "start_type": "des_que_possible", "duration": 12, "type": ["Apprentissage"]},
+      "offer": {"title": "Développeur web en alternance", "rome_codes": ["M1855"], "description": "Offre déléguée."},
+      "is_delegated": true
+    },
+    {
+      "identifier": {"id": "fixture-3", "partner_label": "Hellowork"},
+      "workplace": {"name": "BOULANGERIE EXEMPLE", "location": {"address": "92100 Boulogne-Billancourt"}},
+      "apply": {"url": "https://labonnealternance.apprentissage.beta.gouv.fr/emploi/fixture-3"},
+      "contract": {"start": null, "start_type": "des_que_possible", "duration": 12, "type": ["Apprentissage"]},
+      "offer": {"title": "Apprenti boulanger", "rome_codes": ["D1102"], "description": "Fabrication du pain.",
+                "target_diploma": {"european": "3", "label": "CAP, BEP"}},
+      "is_delegated": false
+    }
+  ],
+  "recruiters": [{"identifier": {"id": "spontanee"}, "workplace": {"name": "Candidature spontanée"}}],
+  "warnings": []
+}

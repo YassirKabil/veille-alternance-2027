@@ -1,0 +1,15 @@
+{
+ "_aide": "Exemple. Copier sous le nom rappels_calendrier.json. Un rappel s'affiche entre (date - jours_avant) et (date + jours_apres) ; \"actif\": false le coupe.",
+ "rappels": [
+  {
+   "id": "exemple",
+   "actif": true,
+   "date": "2027-03-01",
+   "jours_avant": 3,
+   "jours_apres": 3,
+   "titre": "Exemple : ouverture d'une campagne d'alternance",
+   "detail": "Vérifier la page officielle.",
+   "lien": "https://exemple.invalid/"
+  }
+ ]
+}

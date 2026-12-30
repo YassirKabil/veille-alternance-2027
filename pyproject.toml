@@ -1,0 +1,16 @@
+[project]
+name = "alternance-2027"
+version = "3.0.0"
+description = "Veille alternance Bac+5 IA & Big Data (septembre 2027), 100 % gratuite et locale"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.pyright]
+extraPaths = ["src", "tests"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.12"

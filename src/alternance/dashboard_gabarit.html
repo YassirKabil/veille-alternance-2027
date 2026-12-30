@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Alternance 2027 : tableau de bord</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --fond: #0F1B2D; --panneau: #16263D; --panneau2: #1B2E49; --ligne: #24395A; --bord: #3A5379;
+    --texte: #E6EDF5; --doux: #9DB0CA; --ambre: #F2B84B; --lien: #8AB8FF; --vert: #5CC8A1; --rouge: #F48C7D; --orange: #F0A35E;
+    --marque: #5B8DEF; --marque-calme: #5E7FA8;
+    --titres: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+    --corps: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--fond); color: var(--texte); font: 15px/1.5 var(--corps); -webkit-text-size-adjust: 100%; }
+  body { margin: 0 auto; max-width: 1360px; padding: 32px 28px 64px; }
+  a { color: var(--lien); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--ambre); outline-offset: 2px; border-radius: 4px; }
+  h1, h2, h3, .chiffre, .compte { font-family: var(--titres); font-weight: 600; letter-spacing: .01em; text-wrap: balance; }
+
+  /* Haut de page : le compte à rebours est l'élément fort de la page */
+  .haut { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px; }
+  .compte { font-size: clamp(64px, 11vw, 132px); line-height: .86; color: var(--ambre); font-weight: 700; letter-spacing: -.02em; }
+  .haut h1 { margin: 10px 0 6px; font-size: 22px; }
+  .haut p { margin: 0; color: var(--doux); }
+  .maj { text-align: right; color: var(--doux); font-size: 13px; }
+
+  /* Indicateurs et graphiques : un seul bloc, séparé par des filets */
+  .synthese { margin: 28px 0 0; border: 1px solid var(--ligne); border-radius: 10px; background: var(--panneau); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--ligne); }
+  .kpi { padding: 18px 22px; }
+  .kpi + .kpi { border-left: 1px solid var(--ligne); }
+  .chiffre { font-size: 40px; line-height: 1; }
+  .kpi .lib { font-size: 14px; margin-top: 8px; }
+  .kpi .sous { color: var(--doux); font-size: 13px; }
+  .kpi.alerte .chiffre { color: var(--rouge); }
+
+  .graphes { display: grid; grid-template-columns: 1.1fr .9fr 1.2fr; }
+  .graphe { padding: 18px 22px 20px; min-width: 0; }
+  .graphe + .graphe { border-left: 1px solid var(--ligne); }
+  .graphe h3 { font-size: 15.5px; margin: 0; }
+  .graphe .aide { font-size: 13px; margin: 2px 0 14px; }
+  .barres { display: grid; gap: 4px; }
+  .barre { display: grid; grid-template-columns: 9.6em minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; min-height: 28px;
+           background: none; border: 0; padding: 0; text-align: left; font-size: 13.5px; }
+  button.barre { cursor: pointer; border-radius: 4px; }
+  button.barre:hover .nom, button.barre[aria-pressed=true] .nom { color: var(--texte); text-decoration: underline; text-underline-offset: 3px; }
+  .barre .nom { color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barre .piste { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .barre .trait { height: 14px; background: var(--marque); border-radius: 0 4px 4px 0; min-width: 2px; flex: 0 1 auto; }
+  .barre .trait.calme { background: var(--marque-calme); }
+  .barre .val { font-variant-numeric: tabular-nums; }
+  .colonnes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; height: 148px; border-bottom: 1px solid var(--bord); }
+  .colonne { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; background: none; border: 0;
+             padding: 0; cursor: pointer; font-size: 13.5px; }
+  .colonne .fut { width: 24px; background: var(--marque-calme); border-radius: 4px 4px 0 0; min-height: 2px; }
+  .colonne.haute .fut { background: var(--ambre); }
+  .colonne:hover .val, .colonne[aria-pressed=true] .val { text-decoration: underline; text-underline-offset: 3px; }
+  .axe { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; text-align: center; color: var(--doux); font-size: 13px; padding-top: 6px; }
+  .courbe { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ligne); }
+  .courbe svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .courbe text { fill: var(--doux); font: 12px var(--corps); }
+  .courbe text.fin { fill: var(--texte); font-weight: 600; }
+  .courbe p { margin: 0; color: var(--doux); font-size: 13.5px; }
+
+  section { margin-top: 42px; }
+  h2 { font-size: 21px; margin: 0 0 4px; }
+  .aide { color: var(--doux); margin: 0 0 16px; font-size: 14px; max-width: 76ch; }
+
+  .filtres { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin-bottom: 14px; }
+  .filtres input[type=search], .filtres select, .bascule { background: var(--panneau); color: var(--texte); border: 1px solid var(--bord);
+          border-radius: 7px; padding: 0 12px; min-height: 40px; }
+  .filtres input[type=search], .filtres select { font: inherit; }
+  .filtres input[type=search] { flex: 1 1 260px; min-width: 0; }
+  .filtres label { color: var(--doux); font-size: 14px; display: flex; align-items: center; gap: 8px; min-height: 40px; }
+  .filtres input[type=range], .filtres input[type=checkbox] { accent-color: var(--ambre); }
+  .filtres input[type=checkbox] { width: 17px; height: 17px; }
+  .bascule { cursor: pointer; font-weight: 600; font-size: 14px; }
+  .bascule:hover { border-color: var(--ambre); }
+  .bascule[aria-pressed=true] { background: var(--ambre); border-color: var(--ambre); color: #1B1405; }
+  .effacer { background: none; border: 0; color: var(--lien); cursor: pointer; min-height: 40px; padding: 0 4px; font-size: 14px; }
+  .nb { color: var(--doux); font-size: 14px; margin-left: auto; }
+  .tri-mobile { display: none !important; }
+
+  .tableau { border: 1px solid var(--ligne); border-radius: 10px; overflow: auto; max-height: 76vh; background: var(--panneau); }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; }
+  #offres { min-width: 1080px; }
+  th { position: sticky; top: 0; z-index: 1; background: var(--panneau2); text-align: left; font-weight: 600; font-size: 13.5px; color: var(--doux);
+       padding: 0 14px; height: 42px; border-bottom: 1px solid var(--bord); white-space: nowrap; }
+  th button { background: none; border: 0; padding: 0; height: 42px; cursor: pointer; font-weight: 600; color: inherit; }
+  th button:hover { color: var(--texte); }
+  th button::after { content: "▲"; font-size: 9px; margin-left: 6px; opacity: 0; }
+  th button:hover::after { opacity: .5; }
+  th[aria-sort] { color: var(--texte); }
+  th[aria-sort] button::after { opacity: 1; color: var(--ambre); }
+  th[aria-sort=descending] button::after { content: "▼"; }
+  td { padding: 13px 14px; border-bottom: 1px solid var(--ligne); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tr.offre:hover td { background: #1A2C45; }
+  tr.offre.ecartee .poste { color: var(--doux); }
+
+  .note { background: none; border: 1px solid var(--bord); border-radius: 7px; min-width: 52px; min-height: 34px; padding: 0 9px; cursor: pointer;
+          font-family: var(--titres); font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .note:hover, .note[aria-expanded=true] { border-color: var(--ambre); }
+  .note.haute { background: #33301F; border-color: #7A6433; color: var(--ambre); }
+  .poste { font-weight: 600; text-wrap: pretty; }
+  #offres .c-poste { min-width: 330px; } #offres .c-ent { min-width: 170px; } #offres .c-lieu { min-width: 130px; }
+  .ent { font-weight: 600; }
+  .lieu, .date { color: var(--doux); font-size: 14px; }
+  .date { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .marques { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; margin-top: 4px; }
+  .marques .oui { color: var(--vert); } .marques .rem { color: var(--orange); }
+  .srcs { font-size: 13.5px; color: var(--doux); }
+  .statut { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 3px 11px 3px 9px; font-size: 13px; font-weight: 600;
+            line-height: 1.45; white-space: nowrap; background: #22365430; border: 1px solid var(--bord); color: var(--texte); }
+  .statut::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--doux)); flex: none; }
+  .statut.st-reperee { font-weight: 400; color: var(--doux); border-color: transparent; background: none; padding-left: 0; }
+  .statut.st-reperee::before { background: none; box-shadow: inset 0 0 0 1.5px var(--doux); }
+  .statut.st-averifier { --c: var(--marque); }
+  .statut.st-retenue { --c: var(--vert); }
+  .statut.st-brouillon { --c: var(--ambre); }
+  .statut.st-envoyee { --c: var(--vert); background: #1D4238; border-color: #347561; }
+  .statut.st-relancee { --c: var(--orange); }
+  .statut.st-reponse { --c: var(--ambre); background: #3B3420; border-color: #7A6433; }
+  .statut.st-ecartee { font-weight: 400; color: var(--doux); }
+  .statut.st-ecartee::before { content: "×"; background: none; width: auto; height: auto; line-height: 1; }
+  .copier { background: none; border: 1px solid var(--bord); color: var(--lien); border-radius: 7px; padding: 0 11px; min-height: 34px; font-size: 13.5px;
+            cursor: pointer; white-space: nowrap; min-width: 128px; }
+  .copier:hover { border-color: var(--lien); }
+  .copier.fait { color: var(--vert); border-color: #347561; }
+
+  tr.detail td { background: #13233A; padding: 16px 20px 18px; }
+  .calcul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13.5px; }
+  .calcul li { display: grid; grid-template-columns: 5.6em 3.2em minmax(0, 1fr); gap: 10px; }
+  .calcul .pts { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
+  .calcul .pos { color: var(--vert); } .calcul .neg { color: var(--rouge); }
+  .notebas { color: var(--doux); font-size: 13.5px; margin: 10px 0 0; overflow-wrap: anywhere; }
+  .notebas a { margin-right: 14px; }
+  .bulle { position: fixed; z-index: 10; max-width: min(430px, calc(100vw - 24px)); background: #0B1524; border: 1px solid var(--bord); border-radius: 9px;
+           padding: 12px 14px; font-size: 13.5px; box-shadow: 0 10px 28px rgba(3, 9, 18, .55); pointer-events: none; }
+  .bulle[hidden] { display: none; }
+  .bulle strong { display: block; margin-bottom: 6px; }
+  .vide { padding: 34px 20px; color: var(--doux); text-align: center; }
+  .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .cibles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 32px; border-top: 1px solid var(--ligne); }
+  .cible { padding: 14px 0; border-bottom: 1px solid var(--ligne); display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-content: start; }
+  .cible .nom { font-weight: 600; }
+  .cible .sec, .cible .cal { color: var(--doux); font-size: 13px; grid-column: 1 / -1; }
+  .cible .etat { font-size: 13px; text-align: right; color: var(--doux); }
+  .cible .etat.chaud { color: var(--ambre); }
+  .execs { font-size: 14px; color: var(--doux); min-width: 760px; }
+  .execs td { padding: 8px 14px; }
+  footer { margin-top: 44px; color: var(--doux); font-size: 13px; border-top: 1px solid var(--ligne); padding-top: 14px; }
+
+  @media (max-width: 1080px) {
+    .graphes { grid-template-columns: 1fr 1fr; }
+    .graphe:nth-child(3) { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--ligne); }
+  }
+  @media (max-width: 760px) {
+    body { padding: 20px 14px 40px; }
+    .haut { grid-template-columns: 1fr; gap: 10px; }
+    .maj { text-align: left; }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi { padding: 14px 16px; }
+    .kpi:nth-child(3) { border-left: 0; }
+    .kpi:nth-child(n+3) { border-top: 1px solid var(--ligne); }
+    .chiffre { font-size: 34px; }
+    .graphes { grid-template-columns: 1fr; }
+    .graphe { padding: 16px; }
+    .graphe + .graphe { border-left: 0; border-top: 1px solid var(--ligne); }
+    .barre { grid-template-columns: 9.2em minmax(0, 1fr); }
+    .barre, .filtres input[type=search], .filtres select, .bascule, .copier, .note { min-height: 44px; }
+    .filtres input[type=search], .filtres select { font-size: 16px; }
+    .filtres input[type=search], .filtres select, .bascule { flex: 1 1 100%; }
+    .tri-mobile { display: block !important; }
+    .nb { margin-left: 0; flex: 1 1 100%; }
+    /* Chaque offre devient une fiche : note à gauche, contenu à droite */
+    .tableau.fiches { border: 0; background: none; max-height: none; overflow: visible; border-radius: 0; }
+    #offres { min-width: 0; display: block; }
+    #offres thead { display: none; }
+    #offres tbody { display: grid; gap: 10px; }
+    #offres tr.offre { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; padding: 14px; background: var(--panneau);
+                       border: 1px solid var(--ligne); border-radius: 10px; }
+    #offres tr.offre td { display: block; padding: 0; border: 0; background: none; grid-column: 2; }
+    #offres tr.offre td:not(.c-note) { min-width: 0; }
+    #offres tr.offre td.c-note { grid-column: 1; grid-row: 1 / span 3; }
+    #offres td.c-srcs, #offres td.c-date { font-size: 13px; }
+    #offres td.c-statut { margin-top: 4px; }
+    #offres td.c-cv { grid-column: 1 / -1; margin-top: 8px; }
+    .copier { width: 100%; }
+    #offres tr.detail { display: block; margin-top: -10px; }
+    #offres tr.detail td { display: block; border: 1px solid var(--ligne); border-top: 0; border-radius: 0 0 10px 10px; padding: 14px; }
+    #offres tr:not(.offre):not(.detail), #offres td.vide { display: block; }
+    .calcul li { grid-template-columns: 5em 2.8em minmax(0, 1fr); gap: 8px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .compte { animation: monte .7s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes monte { from { transform: translateY(12px); } }
+  }
+</style>
+</head>
+<body>
+<header class="haut">
+  <div>
+    <div class="compte" id="compte">J-0</div>
+    <h1>avant la rentrée en alternance du 1er septembre 2027</h1>
+    <p>Bac+5 IA &amp; Big Data (ESIEE-IT), 24 mois, Île-de-France. Recherche et préparation uniquement : rien n'est envoyé.</p>
+  </div>
+  <div class="maj" id="maj"></div>
+</header>
+
+<div class="synthese">
+  <div class="kpis" role="list">
+    <div class="kpi" role="listitem"><div class="chiffre" id="k-offres">0</div><div class="lib">offres à étudier</div><div class="sous" id="k-ecart"></div></div>
+    <div class="kpi" role="listitem"><div class="chiffre" id="k-2027">0</div><div class="lib">citent septembre 2027</div></div>
+    <div class="kpi" role="listitem"><div class="chiffre" id="k-env">0</div><div class="lib">candidatures envoyées</div></div>
+    <div class="kpi" role="listitem" id="kpi-rel"><div class="chiffre" id="k-rel">0</div><div class="lib">relances à faire</div></div>
+  </div>
+  <div class="graphes">
+    <div class="graphe" role="group" aria-labelledby="g-src">
+      <h3 id="g-src">Offres par source</h3>
+      <p class="aide">Une offre vue sur deux sites compte pour chacun.</p>
+      <div class="barres" id="g-sources"></div>
+    </div>
+    <div class="graphe" role="group" aria-labelledby="g-not">
+      <h3 id="g-not">Offres par note</h3>
+      <p class="aide">En jaune, les notes de 4 et 5.</p>
+      <div class="colonnes" id="g-notes"></div>
+      <div class="axe" id="g-notes-axe" aria-hidden="true"></div>
+    </div>
+    <div class="graphe" role="group" aria-labelledby="g-can">
+      <h3 id="g-can">Candidatures</h3>
+      <p class="aide">Lignes du suivi Excel, par statut.</p>
+      <div class="barres" id="g-statuts"></div>
+      <div class="courbe" id="g-envois"></div>
+    </div>
+  </div>
+</div>
+
+<section aria-labelledby="t-offres">
+  <h2 id="t-offres">Offres</h2>
+  <p class="aide">Survolez une note pour voir son calcul, cliquez dessus pour le garder ouvert.
+     Une offre n'est vérifiée qu'une fois confirmée sur le site de l'employeur.</p>
+  <div class="filtres">
+    <input type="search" id="q" placeholder="Rechercher une entreprise, un poste, une ville" aria-label="Rechercher">
+    <button type="button" class="bascule" id="f-2027" aria-pressed="false">Septembre 2027 uniquement</button>
+    <select id="f-source" aria-label="Source"><option value="">Toutes les sources</option></select>
+    <select id="f-statut" aria-label="Statut"><option value="">Tous les statuts</option></select>
+    <select id="f-tri" class="tri-mobile" aria-label="Trier">
+      <option value="n:-1">Trier : meilleure note</option><option value="d:-1">Trier : plus récentes</option>
+      <option value="e:1">Trier : entreprise, de A à Z</option><option value="st:1">Trier : statut</option></select>
+    <label>Note minimale <input type="range" id="f-note" min="1" max="5" value="1"> <span><span id="v-note">1</span>/5</span></label>
+    <label><input type="checkbox" id="f-ecart" checked> Masquer les écartées</label>
+    <button type="button" class="effacer" id="effacer" hidden>Effacer les filtres</button>
+    <span class="nb" id="nb" aria-live="polite"></span>
+  </div>
+  <div class="tableau fiches">
+    <table id="offres">
+      <thead><tr>
+        <th data-cle="n" aria-sort="descending"><button type="button">Note</button></th>
+        <th data-cle="t"><button type="button">Poste</button></th>
+        <th data-cle="e"><button type="button">Entreprise</button></th>
+        <th data-cle="l"><button type="button">Lieu</button></th>
+        <th data-cle="s"><button type="button">Sources</button></th>
+        <th data-cle="d"><button type="button">Date</button></th>
+        <th data-cle="st"><button type="button">Statut</button></th>
+        <th><span class="cache">Titre du CV</span></th>
+      </tr></thead>
+      <tbody id="corps"></tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="t-rel" id="bloc-rel" hidden>
+  <h2 id="t-rel">Relances à faire</h2>
+  <p class="aide">Candidatures « Envoyée » dont la date de relance (candidature + 7 jours) est passée.</p>
+  <ul id="relances"></ul>
+</section>
+
+<section aria-labelledby="t-cibles">
+  <h2 id="t-cibles">Entreprises cibles</h2>
+  <p class="aide">État de leur page carrières à la dernière veille, et offres retenues trouvées chez elles.
+     Un mot-clé trouvé n'est pas une offre.</p>
+  <div class="cibles" id="cibles"></div>
+</section>
+
+<section aria-labelledby="t-exec">
+  <h2 id="t-exec">Dernières exécutions</h2>
+  <p class="aide">Les 12 dernières veilles, avec le nombre d'annonces brutes lues par site.</p>
+  <div class="tableau"><table class="execs"><thead><tr><th>Date</th><th>Mode</th><th>Durée</th><th>Analysées</th>
+    <th>Retenues</th><th>Nouvelles</th><th>Annonces par site</th></tr></thead><tbody id="execs"></tbody></table></div>
+</section>
+
+<footer>Généré automatiquement par la veille ; s'ouvre hors ligne. Données : data/alternance.db.</footer>
+<div class="bulle" id="bulle" role="tooltip" hidden></div>
+<div class="cache" id="annonce" aria-live="polite"></div>
+
+<script type="application/json" id="donnees">/*DONNEES*/</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("donnees").textContent), G = D.graphiques;
+  var NOMS = {"indeed": "Indeed", "linkedin": "LinkedIn", "labonnealternance": "La Bonne Alternance",
+              "pass.fonction-publique": "PASS", "hellowork": "HelloWork"};
+  var ORDRE = ["Réponse reçue", "Relancée", "Envoyée — confirmée", "Validée", "Brouillon à relire", "Retenue", "À compléter — portail",
+               "À compléter — contact introuvable", "À vérifier", "Repérée", "Repérée (hors suivi)", "Erreur", "Écartée"];
+  function id(x) { return document.getElementById(x); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function svg(tag, attrs, txt) { var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (txt != null) e.textContent = txt; return e; }
+  function sur(u) { return typeof u === "string" && /^https?:\/\//i.test(u) ? u : null; }
+  function lien(u, txt, cls) { var s = sur(u); if (!s) return el("span", cls || "", txt); var a = el("a", cls || "", txt);
+    a.href = s; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+  function dateFr(iso) { if (!iso) return ""; var p = iso.slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso; }
+  function nombre(x) { return String(Math.round(x * 100) / 100).replace(".", ","); }
+  function rang(st) { var i = ORDRE.indexOf(st); return i < 0 ? 50 : i; }
+  function pluriel(n, un, des) { return n + " " + (n > 1 ? des : un); }
+
+  /* ------------------------------------------------------------ bulle d'aide */
+  var bulle = id("bulle");
+  function placer(cible) {
+    bulle.hidden = false; bulle.style.left = "0px"; bulle.style.top = "0px";
+    var r = cible.getBoundingClientRect(), b = bulle.getBoundingClientRect();
+    var x = Math.min(Math.max(12, r.left), document.documentElement.clientWidth - b.width - 12);
+    var y = r.bottom + 8 + b.height > window.innerHeight ? r.top - b.height - 8 : r.bottom + 8;
+    bulle.style.left = x + "px"; bulle.style.top = Math.max(8, y) + "px";
+  }
+  function cacher() { bulle.hidden = true; }
+  function expliquer(cible, remplir) {
+    function montrer() { if (cible.getAttribute("aria-expanded") === "true") return; bulle.textContent = ""; remplir(bulle); placer(cible); }
+    cible.addEventListener("pointerenter", function (ev) { if (ev.pointerType === "mouse") montrer(); });
+    cible.addEventListener("focus", function () { if (cible.matches(":focus-visible")) montrer(); });
+    cible.addEventListener("pointerleave", cacher); cible.addEventListener("blur", cacher);
+  }
+  window.addEventListener("scroll", cacher, true);
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") cacher(); });
+
+  /* ------------------------------------------------------------ indicateurs */
+  var jours = Math.round((new Date(D.rentree + "T00:00:00") - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  id("compte").textContent = "J-" + Math.max(0, jours);
+  id("maj").textContent = "Mis à jour le " + D.genere;
+  id("k-offres").textContent = D.kpi.offres;
+  id("k-ecart").textContent = D.kpi.ecartees ? "et " + pluriel(D.kpi.ecartees, "écartée", "écartées") : "";
+  id("k-2027").textContent = D.kpi.o2027;
+  id("k-env").textContent = D.kpi.envoyees;
+  id("k-rel").textContent = D.kpi.relances;
+  if (D.kpi.relances > 0) id("kpi-rel").classList.add("alerte");
+
+  /* ------------------------------------------------------------ filtres et tri */
+  var fs = id("f-source"), fst = id("f-statut"), fn = id("f-note"), f27 = id("f-2027"), fe = id("f-ecart"), ft = id("f-tri");
+  var tri = {cle: "n", sens: -1}, corps = id("corps");
+  var sts = {};
+  D.offres.forEach(function (o) { sts[o.st] = 1; });
+  G.sources.forEach(function (s) { var op = el("option", "", NOMS[s.s] || s.s); op.value = s.s; fs.appendChild(op); });
+  Object.keys(sts).sort(function (a, b) { return rang(a) - rang(b); }).forEach(function (s) { var op = el("option", "", s); op.value = s; fst.appendChild(op); });
+  f27.textContent = "Septembre 2027 uniquement (" + D.kpi.o2027 + ")";
+
+  function valeur(o, cle) {
+    if (cle === "s") return o.s.map(function (s) { return NOMS[s] || s; }).join(", ").toLowerCase();
+    if (cle === "d") return o.d || o.v || "";
+    if (cle === "st") return rang(o.st);
+    return typeof o[cle] === "string" ? o[cle].toLowerCase() : o[cle];
+  }
+  function comparer(a, b) {
+    var x = valeur(a, tri.cle), y = valeur(b, tri.cle);
+    var r = typeof x === "string" ? x.localeCompare(y, "fr") : x - y;
+    return r * tri.sens || b.n - a.n || a.e.localeCompare(b.e, "fr");
+  }
+  function trier(cle, sens) {
+    tri.sens = sens || (tri.cle === cle ? -tri.sens : (cle === "n" || cle === "d" ? -1 : 1)); tri.cle = cle;
+    document.querySelectorAll("th[data-cle]").forEach(function (th) {
+      if (th.getAttribute("data-cle") === cle) th.setAttribute("aria-sort", tri.sens > 0 ? "ascending" : "descending");
+      else th.removeAttribute("aria-sort"); });
+    ft.value = cle + ":" + tri.sens; if (ft.selectedIndex < 0) ft.selectedIndex = 0;
+    afficher();
+  }
+
+  /* ------------------------------------------------------------ calcul de la note */
+  function calcul(o) {
+    var ul = el("ul", "calcul");
+    o.x.forEach(function (d) { var li = el("li");
+      li.appendChild(el("span", "", d[0]));
+      li.appendChild(el("span", "pts " + (d[1] >= 0 ? "pos" : "neg"), (d[1] >= 0 ? "+" : "−") + nombre(Math.abs(d[1]))));
+      li.appendChild(el("span", "", d[2])); ul.appendChild(li); });
+    return ul;
+  }
+  function total(o) { return nombre(o.x.reduce(function (s, d) { return s + d[1]; }, 0)); }
+  function ligneDetail(o) {
+    var tr = el("tr", "detail"), td = el("td"); td.colSpan = 8;
+    td.appendChild(calcul(o));
+    td.appendChild(el("p", "notebas", "Total " + total(o) + ", arrondi et borné entre 1 et 5 : " + o.n + "/5."));
+    if (o.ra) td.appendChild(el("p", "notebas", (o.st === "Écartée" ? "Écartée : " : "Vérification : ") + o.ra));
+    if (o.cv) td.appendChild(el("p", "notebas", "CV prêt : " + o.cv));
+    if (o.ls.length > 1) { var p = el("p", "notebas", "Vue sur " + o.ls.length + " pages : ");
+      o.ls.forEach(function (u) { var h = u; try { h = new URL(u).hostname.replace(/^www\./, ""); } catch (e) { /* lien brut */ } p.appendChild(lien(u, h)); });
+      td.appendChild(p); }
+    tr.appendChild(td); return tr;
+  }
+
+  /* ------------------------------------------------------------ copie du titre de CV */
+  function copieAncienne(txt) {
+    var z = el("textarea", "cache"); z.value = txt; document.body.appendChild(z); z.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    z.remove(); return ok;
+  }
+  function copier(b, txt) {
+    function fin(ok) { b.textContent = ok ? "Titre copié" : "Copie refusée"; b.classList.toggle("fait", ok);
+      id("annonce").textContent = ok ? "Titre copié : " + txt : "La copie a été refusée par le navigateur.";
+      if (!ok) window.prompt("Copiez ce titre :", txt);
+      clearTimeout(b.minuteur); b.minuteur = setTimeout(function () { b.textContent = "Copier titre CV"; b.classList.remove("fait"); }, 1800); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(function () { fin(true); }, function () { fin(copieAncienne(txt)); });
+    else fin(copieAncienne(txt));
+  }
+
+  /* ------------------------------------------------------------ tableau */
+  function classeStatut(st) {
+    return /^Repérée/.test(st) ? "st-reperee" : /^À (vérif|compl)/.test(st) ? "st-averifier" : /^(Retenue|Validée)/.test(st) ? "st-retenue" :
+           /^Brouillon/.test(st) ? "st-brouillon" : /^Envoy/.test(st) ? "st-envoyee" : /^Relanc/.test(st) ? "st-relancee" :
+           /^(Réponse|Entretien)/.test(st) ? "st-reponse" : /^Écart/.test(st) ? "st-ecartee" : "";
+  }
+  function cellule(tr, cls, contenu) { var td = el("td", cls); if (typeof contenu === "string") td.textContent = contenu; else if (contenu) td.appendChild(contenu); tr.appendChild(td); return td; }
+  function ligne(o) {
+    var tr = el("tr", "offre" + (o.st === "Écartée" ? " ecartee" : ""));
+    var b = el("button", "note" + (o.n >= 4 ? " haute" : ""), o.n + "/5");
+    b.type = "button"; b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", "Note " + o.n + " sur 5, voir le calcul");
+    expliquer(b, function (z) { z.appendChild(el("strong", "", o.n + "/5, total " + total(o))); z.appendChild(calcul(o)); });
+    b.addEventListener("click", function () { var ouvert = b.getAttribute("aria-expanded") === "true"; cacher();
+      if (ouvert) tr.nextSibling.remove(); else tr.after(ligneDetail(o)); b.setAttribute("aria-expanded", String(!ouvert)); });
+    cellule(tr, "c-note", b);
+    var tdp = cellule(tr, "c-poste", lien(o.u, o.t, "poste"));
+    if (o.s27 || o.m24 || o.r) { var m = el("div", "marques");
+      if (o.s27) m.appendChild(el("span", "oui", "✓ sept. 2027")); if (o.m24) m.appendChild(el("span", "oui", "✓ 24 mois"));
+      if (o.r) m.appendChild(el("span", "rem", "! " + o.r)); tdp.appendChild(m); }
+    cellule(tr, "ent c-ent", o.e); cellule(tr, "lieu c-lieu", o.l);
+    cellule(tr, "srcs c-srcs", o.s.map(function (s) { return NOMS[s] || s; }).join(", "));
+    var tdd = cellule(tr, "date c-date", dateFr(o.d || o.v)); tdd.title = o.d ? "Date de publication" : "Première fois vue par la veille";
+    cellule(tr, "c-statut", el("span", "statut " + classeStatut(o.st), o.st));
+    var c = el("button", "copier", "Copier titre CV"); c.type = "button"; c.title = o.tc;
+    c.addEventListener("click", function () { copier(c, o.tc); });
+    cellule(tr, "c-cv", c);
+    return tr;
+  }
+  function afficher() {
+    var q = id("q").value.trim().toLowerCase(), src = fs.value, st = fst.value, nmin = +fn.value, s27 = f27.getAttribute("aria-pressed") === "true";
+    var masquer = fe.checked && st !== "Écartée";
+    var liste = D.offres.filter(function (o) {
+      return o.n >= nmin && (!src || o.s.indexOf(src) >= 0) && (!st || o.st === st) && (!s27 || o.s27) && !(masquer && o.st === "Écartée") &&
+             (!q || (o.t + " " + o.e + " " + o.l).toLowerCase().indexOf(q) >= 0); }).sort(comparer);
+    cacher(); corps.textContent = ""; id("v-note").textContent = fn.value;
+    if (!liste.length) { var tr0 = el("tr"), td0 = el("td", "vide", "Aucune offre ne correspond à ces filtres. Baissez la note minimale ou effacez les filtres.");
+      td0.colSpan = 8; tr0.appendChild(td0); corps.appendChild(tr0); }
+    var bloc = document.createDocumentFragment(); liste.forEach(function (o) { bloc.appendChild(ligne(o)); }); corps.appendChild(bloc);
+    id("nb").textContent = pluriel(liste.length, "offre affichée", "offres affichées") + " sur " + D.offres.length;
+    id("effacer").hidden = !(q || src || st || s27 || nmin > 1);
+    document.querySelectorAll("#g-sources [data-v]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === src)); });
+    document.querySelectorAll("#g-notes [data-v]").forEach(function (b) { b.setAttribute("aria-pressed", String(nmin > 1 && +b.getAttribute("data-v") === nmin)); });
+  }
+  ["q", "f-source", "f-statut", "f-note", "f-ecart"].forEach(function (x) { id(x).addEventListener("input", afficher); });
+  f27.addEventListener("click", function () { f27.setAttribute("aria-pressed", String(f27.getAttribute("aria-pressed") !== "true")); afficher(); });
+  ft.addEventListener("change", function () { var p = ft.value.split(":"); trier(p[0], +p[1]); });
+  id("effacer").addEventListener("click", function () { id("q").value = ""; fs.value = ""; fst.value = ""; fn.value = 1; f27.setAttribute("aria-pressed", "false"); afficher(); id("q").focus(); });
+  document.querySelectorAll("th[data-cle] button").forEach(function (b) { b.addEventListener("click", function () { trier(b.parentNode.getAttribute("data-cle")); }); });
+
+  /* ------------------------------------------------------------ graphiques */
+  function barres(hote, lignes, max) {
+    lignes.forEach(function (x) {
+      var b = el(x.clic ? "button" : "div", "barre"); if (x.clic) { b.type = "button"; b.setAttribute("data-v", x.v); b.addEventListener("click", x.clic); }
+      b.appendChild(el("span", "nom", x.nom)); var p = el("span", "piste"), t = el("span", "trait" + (x.calme ? " calme" : ""));
+      t.style.width = "calc((100% - 3em) * " + (max ? x.n / max : 0) + ")"; p.appendChild(t); p.appendChild(el("span", "val", String(x.n))); b.appendChild(p);
+      expliquer(b, function (z) { z.textContent = x.bulle; }); hote.appendChild(b); });
+  }
+  var ouvertes = D.kpi.offres || 1;
+  barres(id("g-sources"), G.sources.map(function (s) { return {nom: NOMS[s.s] || s.s, n: s.n, v: s.s,
+    bulle: pluriel(s.n, "offre", "offres") + " sur " + D.kpi.offres + " (" + Math.round(100 * s.n / ouvertes) + " %). Cliquez pour filtrer le tableau.",
+    clic: function () { fs.value = fs.value === s.s ? "" : s.s; afficher(); }}; }), Math.max.apply(null, G.sources.map(function (s) { return s.n; }).concat(1)));
+
+  var maxN = Math.max.apply(null, G.notes.map(function (x) { return x.n; }).concat(1));
+  G.notes.forEach(function (x) {
+    var b = el("button", "colonne" + (x.note >= 4 ? " haute" : "")); b.type = "button"; b.setAttribute("data-v", x.note);
+    b.setAttribute("aria-label", pluriel(x.n, "offre notée ", "offres notées ") + x.note + " sur 5");
+    b.appendChild(el("span", "val", String(x.n))); var f = el("span", "fut"); f.style.height = Math.round(118 * x.n / maxN) + "px"; b.appendChild(f);
+    expliquer(b, function (z) { z.textContent = pluriel(x.n, "offre notée ", "offres notées ") + x.note + "/5. Cliquez pour voir les notes à partir de " + x.note + "."; });
+    b.addEventListener("click", function () { fn.value = +fn.value === x.note ? 1 : x.note; afficher(); });
+    id("g-notes").appendChild(b); id("g-notes-axe").appendChild(el("span", "", x.note + "/5"));
+  });
+
+  var statuts = G.statuts.slice().sort(function (a, b) { return rang(a.st) - rang(b.st); });
+  barres(id("g-statuts"), statuts.map(function (s) { return {nom: s.st, n: s.n, calme: s.st === "Écartée",
+    bulle: pluriel(s.n, "ligne", "lignes") + " « " + s.st + " » sur " + D.kpi.suivi + " dans le suivi."}; }),
+    Math.max.apply(null, statuts.map(function (s) { return s.n; }).concat(1)));
+
+  (function courbe() {
+    var hote = id("g-envois"), pts = G.envois;
+    if (!pts.length) { hote.appendChild(el("p", "", "Aucune candidature envoyée pour l'instant. La courbe des envois démarrera à la première date saisie dans la colonne M du suivi.")); return; }
+    var L = 360, H = 104, g = 8, dr = 34, h = 14, b = 24;
+    var t0 = +new Date(pts[0].d + "T00:00:00"), fin = Math.max(+new Date().setHours(0, 0, 0, 0), +new Date(pts[pts.length - 1].d + "T00:00:00"));
+    var max = pts[pts.length - 1].n;
+    function X(t) { return fin === t0 ? g : g + (L - g - dr) * (t - t0) / (fin - t0); }
+    function Y(n) { return H - b - (H - b - h) * n / max; }
+    var s = svg("svg", {viewBox: "0 0 " + L + " " + H, role: "img", "aria-label": max + " candidatures envoyées depuis le " + dateFr(pts[0].d)});
+    s.appendChild(svg("line", {x1: g, x2: L - dr, y1: Y(0), y2: Y(0), stroke: "#3A5379", "stroke-width": 1}));
+    var d = "M" + X(t0) + " " + Y(0);
+    pts.forEach(function (p, i) { var x = X(+new Date(p.d + "T00:00:00")); d += " L" + x + " " + Y(i ? pts[i - 1].n : 0) + " L" + x + " " + Y(p.n); });
+    d += " L" + X(fin) + " " + Y(max);
+    s.appendChild(svg("path", {d: d + " L" + X(fin) + " " + Y(0) + " Z", fill: "#5B8DEF", "fill-opacity": .1}));
+    s.appendChild(svg("path", {d: d, fill: "none", stroke: "#5B8DEF", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}));
+    pts.forEach(function (p) { var c = svg("circle", {cx: X(+new Date(p.d + "T00:00:00")), cy: Y(p.n), r: 10, fill: "transparent"});
+      expliquer(c, function (z) { z.textContent = dateFr(p.d) + " : " + pluriel(p.n, "candidature envoyée au total", "candidatures envoyées au total"); }); s.appendChild(c); });
+    s.appendChild(svg("circle", {cx: X(fin), cy: Y(max), r: 4, fill: "#5B8DEF", stroke: "#16263D", "stroke-width": 2}));
+    s.appendChild(svg("text", {x: X(fin) + 9, y: Y(max) + 4, "class": "fin"}, String(max)));
+    s.appendChild(svg("text", {x: g, y: H - 6}, dateFr(pts[0].d)));
+    if (fin !== t0) s.appendChild(svg("text", {x: L - dr, y: H - 6, "text-anchor": "end"}, dateFr(new Date(fin - new Date(fin).getTimezoneOffset() * 6e4).toISOString())));
+    hote.appendChild(el("p", "", "Candidatures envoyées, en cumulé")); hote.appendChild(s);
+  })();
+  afficher();
+
+  /* ------------------------------------------------------------ relances, cibles, exécutions */
+  if (D.relances.length) { id("bloc-rel").hidden = false;
+    D.relances.forEach(function (r) { id("relances").appendChild(el("li", "", r.e + ", " + r.p + " : relance prévue le " + dateFr(r.d))); }); }
+  D.cibles.forEach(function (ci) {
+    var d = el("div", "cible"); d.appendChild(lien(ci.u, ci.e, "nom"));
+    d.appendChild(el("span", "etat" + (ci.s27.length || ci.off ? " chaud" : ""),
+      ci.off ? pluriel(ci.off, "offre retenue", "offres retenues") : (ci.s27.length ? "septembre 2027 cité" : (ci.man ? "à ouvrir à la main" : "« alternance » cité " + ci.alt + " fois"))));
+    if (ci.sec) d.appendChild(el("span", "sec", ci.sec));
+    d.appendChild(el("span", "cal", (ci.cal ? ci.cal + ". " : "") + "Page : " + ci.st + "."));
+    id("cibles").appendChild(d);
+  });
+  D.executions.forEach(function (x) {
+    var tr = el("tr"), s = Math.round(x.duree_s || 0);
+    [dateFr(x.debut) + " " + (x.debut || "").slice(11, 16), x.mode, s < 60 ? s + " s" : Math.floor(s / 60) + " min " + (s % 60) + " s", x.analysees, x.retenues, x.nouvelles,
+     Object.keys(x.sources || {}).map(function (k) { return (NOMS[k] || k) + " " + (x.sources[k].brut || 0); }).join(", ")
+    ].forEach(function (v) { tr.appendChild(el("td", "", v)); });
+    id("execs").appendChild(tr);
+  });
+  if (!D.executions.length) { var tr1 = el("tr"), td1 = el("td", "vide", "Aucune veille enregistrée. Lancez lancer_veille.bat."); td1.colSpan = 7; tr1.appendChild(td1); id("execs").appendChild(tr1); }
+})();
+</script>
+</body>
+</html>

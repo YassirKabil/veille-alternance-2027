@@ -1,0 +1,30 @@
+[
+ {
+  "entreprise": "Thales",
+  "type": "Grand groupe",
+  "secteur": "Défense, aéronautique, cybersécurité",
+  "sites_idf": "Île-de-France",
+  "domaines": "Data, IA, cybersécurité",
+  "page_alternance": "https://careers.thalesgroup.com/fr/fr/search-results?keywords=alternance%20data",
+  "raison": "Exemple à remplacer.",
+  "calendrier": "Campagne de mars à septembre",
+  "preuve": "",
+  "confiance": "",
+  "verifie_le": "",
+  "statut": "À surveiller"
+ },
+ {
+  "entreprise": "Société Générale",
+  "type": "Grand groupe",
+  "secteur": "Banque",
+  "sites_idf": "La Défense (92)",
+  "domaines": "Data, IA, IT",
+  "page_alternance": "https://careers.societegenerale.com/alternance",
+  "raison": "Exemple à remplacer.",
+  "calendrier": "",
+  "preuve": "",
+  "confiance": "",
+  "verifie_le": "",
+  "statut": "À surveiller"
+ }
+]

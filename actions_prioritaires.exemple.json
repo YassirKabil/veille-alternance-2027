@@ -1,0 +1,21 @@
+{
+ "_aide": "Exemple. Copier sous le nom actions_prioritaires.json. adresses_verifiees : adresse publiée sur une page officielle et vérifiée -> page source ; sections : [mots du titre dans messages_a_envoyer.md, nom du fichier créé] ; pages : [titre, lien].",
+ "adresses_verifiees": {
+  "recrutement@exemple.invalid": "https://exemple.invalid/offre"
+ },
+ "sections": [
+  [
+   "Exemple SA",
+   "1_Exemple_SA"
+  ]
+ ],
+ "pages": [
+  [
+   "Exemple SA : page de l'offre",
+   "https://exemple.invalid/offre"
+  ]
+ ],
+ "conseils": [
+  "Relire le message, puis l'envoyer soi-même."
+ ]
+}

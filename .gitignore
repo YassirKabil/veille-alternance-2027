@@ -1,0 +1,35 @@
+# Tout est privé par défaut : seuls les fichiers listés ici peuvent être publiés.
+/*
+!/.gitattributes
+!/.gitignore
+!/README.md
+!/pyproject.toml
+!/requirements.txt
+!/*.py
+!/*.bat
+!/*.ps1
+!/*.exemple.json
+!/src/
+!/tests/
+!/cv/
+/cv/*
+!/cv/modele_cv.html
+!/cv/cv_master.exemple.json
+
+# Jamais, où que ce soit : secrets, données personnelles, fichiers générés
+webhook*discord.*
+cle_*.txt
+.env*
+contacts*.md
+*.pdf
+*.db
+*.db-wal
+*.db-shm
+*.xls*
+*.csv
+*.eml
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
